@@ -1,0 +1,19 @@
+MI ESTUDIO - PRIMERA VERSION
+
+La interfaz está completamente en español.
+Incluye registro local de fotos, creación manual de preguntas, práctica adaptativa básica
+y configuración de una hora de recordatorio.
+
+INSTALACIÓN COMO APLICACIÓN
+1. Publica los archivos de esta carpeta en un alojamiento HTTPS.
+2. Abre la dirección HTTPS en Chrome para Android.
+3. Menú ⋮ > Instalar aplicación o Añadir a pantalla principal > Instalar.
+
+LIMITACIONES IMPORTANTES
+- No incluye todavía un servicio de IA: no lee fotos ni crea resúmenes automáticamente.
+- La práctica adaptativa es básica y ajusta el nivel según la respuesta escrita; no sustituye
+  una evaluación inteligente. Para mejorarla, se necesita conectar un servicio de IA.
+- Los recordatorios de esta versión dependen de que la aplicación esté abierta. Para avisos
+  fiables con la app cerrada se necesita configurar notificaciones push.
+- Las fotos y preguntas se guardan localmente en el navegador; no hay sincronización.
+- No guardes datos personales o información sensible en esta versión de prueba.

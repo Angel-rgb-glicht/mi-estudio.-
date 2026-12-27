@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5267d8">
+<meta name="description" content="Organiza tus apuntes y sesiones de estudio.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Mi Estudio</title>
+<style>
+:root{--blue:#5267d8;--ink:#202644;--muted:#707995;--bg:#f4f6ff;--card:#fff;--line:#e7eaf5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(135deg,#5267d8,#8294f4);color:white;padding:25px 20px 28px;border-radius:0 0 26px 26px}
+header h1{margin:0;font-size:27px}header p{margin:5px 0 0;opacity:.9}
+main{max-width:720px;margin:auto;padding:16px}
+nav{display:flex;gap:8px;overflow:auto;margin:0 0 15px}
+nav button{white-space:nowrap;border:0;border-radius:20px;padding:10px 15px;background:#e7eaff;color:#4555b3;font-weight:650}
+nav button.active{background:var(--blue);color:white}
+section{display:none}section.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 4px 18px #293b7510}
+h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0 0 6px}
+small,.muted{color:var(--muted)}
+input,textarea,select{width:100%;padding:12px;border:1px solid #dce1f1;border-radius:11px;font:inherit;margin:6px 0 10px;background:white;color:var(--ink)}
+textarea{min-height:75px;resize:vertical}
+button.primary{background:var(--blue);color:white;border:0;border-radius:11px;padding:12px 16px;font-weight:700}
+button.secondary{background:#edf0ff;color:#4052bd;border:0;border-radius:10px;padding:9px 12px;font-weight:650}
+button.danger{background:#fff0f0;color:#b33;border:0;border-radius:10px;padding:8px 10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.note{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding:12px 0}
+.note img{width:62px;height:62px;object-fit:cover;border-radius:10px;background:#eee}
+.note .grow{flex:1;min-width:0}.note strong{display:block;overflow-wrap:anywhere}
+.pill{display:inline-block;background:#edf0ff;color:#4555b3;padding:4px 9px;border-radius:20px;font-size:12px}
+.empty{text-align:center;color:var(--muted);padding:20px}
+#quizAnswer{background:#f0f2ff;border-radius:12px;padding:12px;margin-top:10px;display:none}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+</style>
+</head>
+<body>
+<header><h1>📘 Mi Estudio</h1><p>Aprende, practica y alcanza tus metas.</p></header>
+<main>
+<nav>
+<button class="active" data-tab="inicio">Inicio</button>
+<button data-tab="apuntes">Mis apuntes</button>
+<button data-tab="repaso">Practicar</button>
+<button data-tab="recordatorios">Recordatorios</button>
+</nav>
+<section id="inicio" class="active">
+ <div class="card"><h2>¡Hola! 👋</h2><p class="muted">Tu espacio personal para estudiar. Guarda fotos de tus apuntes, prepara preguntas y organiza tus repasos.</p><div class="row"><div><strong id="noteCount">0</strong><br><small>apuntes guardados</small></div><div><strong id="questionCount">0</strong><br><small>preguntas creadas</small></div></div></div>
+ <div class="card"><h2>Tu próximo repaso</h2><p id="nextReminder" class="muted">Todavía no has configurado un recordatorio.</p><button class="secondary" onclick="showTab('recordatorios')">Configurar horario</button></div>
+ <div class="card"><h2>Consejo de estudio 💡</h2><p>Estudia en sesiones cortas, descansa un poco y después intenta explicar el tema con tus propias palabras.</p></div>
+</section>
+<section id="apuntes">
+ <div class="card"><h2>Agregar un apunte</h2>
+ <label>Materia o tema</label><input id="subject" placeholder="Ej. Química: enlaces químicos">
+ <label>Fotografía de tus apuntes</label><input id="photo" type="file" accept="image/*" capture="environment">
+ <small>La foto se guarda en este dispositivo. Evita subir datos personales.</small><br><br>
+ <button class="primary" onclick="addNote()">Guardar apunte</button>
+ </div>
+ <div class="card"><h2>Mis apuntes guardados</h2><div id="notes"><div class="empty">Todavía no hay apuntes. ¡Agrega tu primera foto!</div></div></div>
+</section>
+<section id="repaso">
+ <div class="card"><h2>Crear una pregunta</h2>
+ <label>Materia o tema</label><input id="qTopic" placeholder="Ej. Tabla periódica">
+ <label>Dificultad inicial</label><select id="qLevel"><option value="1">Fácil</option><option value="2">Intermedia</option><option value="3">Difícil</option></select>
+ <label>Pregunta</label><textarea id="qText" placeholder="¿Qué indica el número atómico?"></textarea>
+ <label>Respuesta correcta</label><textarea id="aText" placeholder="La cantidad de protones del átomo."></textarea>
+ <button class="primary" onclick="addQuestion()">Guardar pregunta</button>
+ <p class="muted">Por ahora tú escribes las preguntas y respuestas basándote en tus apuntes. El modo adaptativo elige primero preguntas fáciles y sube el nivel cuando respondes correctamente.</p>
+ </div>
+ <div class="card"><h2>Práctica adaptativa 🧠</h2><p class="muted">Contesta y revisa tu respuesta. Si aciertas, el siguiente nivel sube; si necesitas repasar, baja un nivel.</p><div id="quiz"><div class="empty">Agrega preguntas para comenzar.</div></div><p id="levelStatus" class="pill">Nivel actual: Fácil</p></div>
+</section>
+<section id="recordatorios">
+ <div class="card"><h2>Recordatorio diario 🔔</h2>
+ <p class="muted">Elige una hora para tu sesión. En esta versión el aviso puede funcionar mientras Mi Estudio está abierto y el navegador permite notificaciones.</p>
+ <label>Hora de estudio</label><input id="reminderTime" type="time" value="18:00">
+ <button class="primary" onclick="saveReminder()">Guardar recordatorio</button>
+ <p id="reminderStatus" class="muted"></p>
+ </div>
+</section>
+<footer>Mi Estudio · Versión inicial · Tus datos se guardan en este navegador.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let notes=JSON.parse(localStorage.getItem('me_notes')||'[]');
+let questions=JSON.parse(localStorage.getItem('me_questions')||'[]');
+let reminder=localStorage.getItem('me_reminder')||'';
+let level=Number(localStorage.getItem('me_level')||1), currentQuestion=null;
+function persist(){localStorage.setItem('me_notes',JSON.stringify(notes));localStorage.setItem('me_questions',JSON.stringify(questions));}
+function showTab(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function addNote(){let name=$('subject').value.trim(),file=$('photo').files[0];if(!name||!file){alert('Escribe la materia y selecciona una fotografía.');return;}let reader=new FileReader();reader.onload=()=>{notes.unshift({id:Date.now(),name,img:reader.result});persist();render();$('subject').value='';$('photo').value='';};reader.readAsDataURL(file);}
+function deleteNote(id){notes=notes.filter(n=>n.id!==id);persist();render();}
+function addQuestion(){let topic=$('qTopic').value.trim(),q=$('qText').value.trim(),a=$('aText').value.trim(),lv=Number($('qLevel').value);if(!topic||!q||!a){alert('Completa el tema, la pregunta y la respuesta.');return;}questions.push({id:Date.now(),topic,q,a,level:lv});persist();renderQuiz();$('questionCount').textContent=questions.length;$('qText').value='';$('aText').value='';}
+function deleteQuestion(id){questions=questions.filter(q=>q.id!==id);persist();renderQuiz();}
+function pickQuestion(){let available=questions.filter(q=>q.level===level);if(!available.length)available=questions.slice().sort((a,b)=>Math.abs(a.level-level)-Math.abs(b.level-level));return available[Math.floor(Math.random()*available.length)];}
+function renderQuiz(){if(!questions.length){$('quiz').innerHTML='<div class="empty">Agrega una pregunta para comenzar.</div>';$('levelStatus').textContent='Nivel actual: '+levelName(level);return;}currentQuestion=pickQuestion();let q=currentQuestion;$('quiz').innerHTML=`<span class="pill">${escapeHtml(q.topic)} · ${levelName(q.level)}</span><p><strong>${escapeHtml(q.q)}</strong></p><label>Escribe tu respuesta</label><textarea id="studentAnswer" placeholder="Tu respuesta..."></textarea><button class="primary" onclick="checkAnswer()">Revisar respuesta</button><div id="feedback"></div><button class="secondary" onclick="renderQuiz()" style="margin-top:10px">Otra pregunta</button>`;$('levelStatus').textContent='Nivel actual: '+levelName(level);}
+function levelName(n){return n===1?'Fácil':n===2?'Intermedio':'Difícil';}
+function checkAnswer(){let ans=$('studentAnswer').value.trim();if(!ans){alert('Escribe una respuesta antes de revisarla.');return;}let correct=currentQuestion.a.trim().toLocaleLowerCase(),given=ans.toLocaleLowerCase();let hit=given===correct||correct.includes(given)&&given.length>12||given.includes(correct)&&correct.length>12;if(hit){level=Math.min(3,level+1);$('feedback').innerHTML='<div id="quizAnswer" style="display:block"><strong>¡Muy bien! 🎉</strong><br>Tu respuesta coincide. Subiremos un nivel.<br><br><strong>Respuesta:</strong> '+escapeHtml(currentQuestion.a)+'</div>';}else{level=Math.max(1,level-1);$('feedback').innerHTML='<div id="quizAnswer" style="display:block"><strong>Vamos a repasarlo. 💡</strong><br>La respuesta esperada era:<br><strong>'+escapeHtml(currentQuestion.a)+'</strong><br>El siguiente ejercicio será un poco más sencillo.</div>';}localStorage.setItem('me_level',String(level));$('levelStatus').textContent='Siguiente nivel: '+levelName(level);}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){ $('noteCount').textContent=notes.length;$('questionCount').textContent=questions.length;
+$('notes').innerHTML=notes.length?notes.map(n=>`<div class="note"><img src="${n.img}" alt=""><div class="grow"><strong>${escapeHtml(n.name)}</strong><small>Fotografía guardada en este dispositivo</small></div><button class="danger" onclick="deleteNote(${n.id})">Eliminar</button></div>`).join(''):'<div class="empty">Todavía no hay apuntes. ¡Agrega tu primera foto!</div>';
+$('nextReminder').textContent=reminder?'Repaso diario configurado para las '+reminder+'.':'Todavía no has configurado un recordatorio.';$('reminderTime').value=reminder||'18:00';$('reminderStatus').textContent=reminder?'Hora guardada: '+reminder:'';renderQuiz();}
+async function saveReminder(){reminder=$('reminderTime').value;if(!reminder){alert('Elige una hora.');return;}localStorage.setItem('me_reminder',reminder);if('Notification'in window){let p=await Notification.requestPermission();$('reminderStatus').textContent=p==='granted'?'Permiso concedido. Mantén la aplicación abierta a la hora elegida.':'Horario guardado. Puedes activar notificaciones en los ajustes del navegador.';}else{$('reminderStatus').textContent='Horario guardado; este navegador no admite notificaciones.';}render();}
+function checkReminder(){if(!reminder||!('Notification'in window)||Notification.permission!=='granted')return;let now=new Date(),today=now.toDateString(),last=localStorage.getItem('me_last_notice');let [h,m]=reminder.split(':').map(Number);if(now.getHours()===h&&now.getMinutes()===m&&last!==today){new Notification('Mi Estudio 📚',{body:'¡Es hora de tu sesión de estudio!'});localStorage.setItem('me_last_notice',today);}}
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+setInterval(checkReminder,30000);render();
+</script>
+</body></html>
